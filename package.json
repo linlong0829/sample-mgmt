@@ -1,0 +1,13 @@
+{
+  "name": "sample-mgmt",
+  "version": "1.0.0",
+  "description": "样机管理系统 - 借取登记与管理看板",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

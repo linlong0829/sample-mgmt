@@ -1,0 +1,96 @@
+<!-- AI生成 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>样机借取登记</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="borrow-wrap">
+    <!-- 加载中 -->
+    <div class="borrow-card" id="loadingView">
+      <div class="loading">正在获取样机信息...</div>
+    </div>
+
+    <!-- 错误提示 -->
+    <div class="borrow-card" id="errorView" style="display:none;">
+      <div style="text-align:center;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" style="margin-bottom:16px;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <p style="font-size:16px; font-weight:600; margin-bottom:8px;" id="errorMsg">出错了</p>
+        <p style="color:var(--text-muted); font-size:14px;">请联系管理员处理</p>
+      </div>
+    </div>
+
+    <!-- 登记表单 -->
+    <div class="borrow-card" id="formView" style="display:none;">
+      <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:8px;">样机借取登记</h2>
+      <p style="color:var(--text-muted); font-size:14px; margin-bottom:24px;">请确认样机信息并填写借取人资料</p>
+
+      <div style="background:#f8fafc; border-radius:12px; padding:16px; margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+          <span style="color:var(--text-muted); font-size:13px;">机型</span>
+          <span style="font-weight:600;" id="infoModel">-</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--text-muted); font-size:13px;">SN</span>
+          <span style="font-weight:600; font-family:monospace;" id="infoSn">-</span>
+        </div>
+      </div>
+
+      <form id="borrowForm" style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <label style="font-size:14px; font-weight:600; display:block; margin-bottom:6px;">借取人姓名</label>
+          <input class="input" id="borrowerName" placeholder="请输入姓名" required>
+        </div>
+        <div>
+          <label style="font-size:14px; font-weight:600; display:block; margin-bottom:6px;">所属部门</label>
+          <select class="input" id="department" required>
+            <option value="">请选择部门</option>
+            <option value="研发部">研发部</option>
+            <option value="产品部">产品部</option>
+            <option value="市场部">市场部</option>
+            <option value="销售部">销售部</option>
+            <option value="测试部">测试部</option>
+            <option value="设计部">设计部</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:14px; font-weight:600; display:block; margin-bottom:6px;">借取日期</label>
+          <input class="input" type="date" id="borrowDate" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px; font-size:16px; margin-top:8px;">确认登记</button>
+      </form>
+    </div>
+
+    <!-- 登记成功 -->
+    <div class="borrow-card" id="successView" style="display:none;">
+      <div style="text-align:center;">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" style="margin-bottom:16px;"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <h2 style="font-size:1.5rem; font-weight:800; margin-bottom:8px;">登记成功</h2>
+        <p style="color:var(--text-muted); margin-bottom:20px;">样机借取信息已记录</p>
+        <div style="background:#f8fafc; border-radius:12px; padding:16px; text-align:left; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--text-muted); font-size:13px;">机型</span>
+            <span style="font-weight:600;" id="okModel">-</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--text-muted); font-size:13px;">SN</span>
+            <span style="font-weight:600; font-family:monospace;" id="okSn">-</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted); font-size:13px;">借取人</span>
+            <span style="font-weight:600;" id="okBorrower">-</span>
+          </div>
+        </div>
+        <p style="color:var(--text-muted); font-size:13px;">请妥善保管样机，使用完毕后及时归还</p>
+      </div>
+    </div>
+  </div>
+  <script src="/js/borrow.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+node_modules/
+data/
+uploads/
+*.log
+cf_*.log
+cf_*.txt
+tunnel.js
+cloudflared.exe
+package-lock.json

@@ -1,0 +1,139 @@
+<!-- AI生成 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>样机归还</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .layout { max-width: 600px; margin: 0 auto; padding: 24px; }
+    .header { text-align: center; margin-bottom: 32px; }
+    .header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .header p { color: var(--text-muted); font-size: 15px; }
+    .name-search { display: flex; gap: 10px; margin-bottom: 24px; }
+    .device-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 22px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .device-info { display: flex; flex-direction: column; gap: 4px; }
+    .device-model { font-size: 16px; font-weight: 700; }
+    .device-sn { font-size: 13px; color: var(--text-muted); font-family: monospace; }
+    .device-date { font-size: 12px; color: var(--text-muted); }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    .photo-upload {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 24px;
+      text-align: center; cursor: pointer; transition: all 0.2s; position: relative;
+    }
+    .photo-upload:hover { border-color: var(--accent); background: #f0fdfa; }
+    .photo-upload.has-photo { border-style: solid; border-color: var(--accent); padding: 12px; }
+    .photo-preview { max-width: 100%; border-radius: 8px; }
+    .photo-hint { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+    .return-form-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    }
+    .return-form-overlay.show { display: flex; }
+    .return-form {
+      background: var(--card); border-radius: 16px; padding: 32px;
+      max-width: 460px; width: 100%; max-height: 90vh; overflow-y: auto;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-label { font-size: 14px; font-weight: 600; display: block; margin-bottom: 6px; }
+    .form-label .required { color: var(--danger); }
+    .info-box {
+      background: #f8fafc; border-radius: 10px; padding: 14px; margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <div class="header">
+      <h1>样机归还</h1>
+      <p>输入姓名查看借取设备，拍照确认归还</p>
+    </div>
+
+    <!-- 姓名搜索 -->
+    <div class="name-search">
+      <input class="input" id="searchName" placeholder="请输入您的姓名" style="flex:1; font-size:15px;" onkeypress="if(event.key==='Enter')searchDevices()">
+      <button class="btn btn-primary" onclick="searchDevices()">查询</button>
+    </div>
+
+    <!-- 设备列表 -->
+    <div id="deviceList"></div>
+
+    <!-- 空状态 -->
+    <div id="emptyState" class="empty-state" style="display:none;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      <p style="font-size:16px; font-weight:600; margin-top:16px;">暂无借出设备</p>
+      <p style="font-size:14px; margin-top:4px;">您当前没有需要归还的样机</p>
+    </div>
+
+    <!-- 未搜索状态 -->
+    <div id="initState" class="empty-state">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <p style="font-size:16px; font-weight:600; margin-top:16px;">请输入姓名查询</p>
+      <p style="font-size:14px; margin-top:4px;">输入您借取时填写的姓名</p>
+    </div>
+  </div>
+
+  <!-- 归还表单弹窗 -->
+  <div class="return-form-overlay" id="returnOverlay">
+    <div class="return-form">
+      <h3 style="font-size:18px; font-weight:700; margin-bottom:16px;">确认归还</h3>
+      <div class="info-box">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="color:var(--text-muted); font-size:13px;">机型</span>
+          <span style="font-weight:600;" id="rModel">-</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="color:var(--text-muted); font-size:13px;">SN</span>
+          <span style="font-weight:600; font-family:monospace;" id="rSn">-</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span style="color:var(--text-muted); font-size:13px;">借取日期</span>
+          <span style="font-weight:600;" id="rBorrowDate">-</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">设备照片 <span class="required">*</span>（需含水印确认）</label>
+        <div class="photo-upload" id="photoUpload" onclick="document.getElementById('photoInput').click()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin:0 auto;"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <p class="photo-hint">点击拍照或选择图片</p>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhoto(this)">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">归还日期</label>
+        <input class="input" type="date" id="rDate">
+      </div>
+
+      <div style="display:flex; gap:8px; margin-top:20px;">
+        <button class="btn btn-outline" style="flex:1;" onclick="closeReturn()">取消</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="submitReturn()">确认归还</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成功页 -->
+  <div class="return-form-overlay" id="successOverlay">
+    <div class="return-form" style="text-align:center;">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" style="margin-bottom:16px;"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <h3 style="font-size:20px; font-weight:800; margin-bottom:8px;">归还成功</h3>
+      <p style="color:var(--text-muted); margin-bottom:20px;">设备已归还，感谢使用</p>
+      <div style="background:#f8fafc; border-radius:10px; padding:14px; text-align:left; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--text-muted); font-size:13px;">机型</span><span style="font-weight:600;" id="sModel">-</span></div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;"><span style="color:var(--text-muted); font-size:13px;">SN</span><span style="font-weight:600; font-family:monospace;" id="sSn">-</span></div>
+        <div style="display:flex; justify-content:space-between;"><span style="color:var(--text-muted); font-size:13px;">归还日期</span><span style="font-weight:600;" id="sDate">-</span></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="closeSuccess()">完成</button>
+    </div>
+  </div>
+
+  <script src="/js/return.js"></script>
+</body>
+</html>
