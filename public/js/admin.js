@@ -199,9 +199,12 @@ function switchTab(tab) {
   document.getElementById('tabSamples').classList.toggle('active', tab === 'samples');
   document.getElementById('tabBorrows').classList.toggle('active', tab === 'borrows');
   document.getElementById('tabDepts').classList.toggle('active', tab === 'depts');
+  document.getElementById('tabWtx').classList.toggle('active', tab === 'wtx');
   document.getElementById('panelSamples').style.display = tab === 'samples' ? 'block' : 'none';
   document.getElementById('panelBorrows').style.display = tab === 'borrows' ? 'block' : 'none';
   document.getElementById('panelDepts').style.display = tab === 'depts' ? 'block' : 'none';
+  document.getElementById('panelWtx').style.display = tab === 'wtx' ? 'block' : 'none';
+  if (tab === 'wtx') loadWtxConfig();
 }
 
 /* ===== 添加样机 ===== */
@@ -327,3 +330,79 @@ window.addEventListener('resize', () => {
   chartDept && chartDept.resize();
   chartModel && chartModel.resize();
 });
+
+/* ===== 问卷星配置 ===== */
+async function loadWtxConfig() {
+  try {
+    const res = await authFetch(`${API}/api/wtx-config`);
+    const config = await res.json();
+    document.getElementById('wtxUrl').value = config.url || '';
+    if (config.url) {
+      const preview = document.getElementById('wtxPreviewLink');
+      preview.href = config.url;
+      preview.style.display = 'inline';
+    } else {
+      document.getElementById('wtxPreviewLink').style.display = 'none';
+    }
+  } catch (e) { console.error(e); }
+}
+
+async function saveWtxConfig() {
+  const url = document.getElementById('wtxUrl').value.trim();
+  try {
+    const res = await authFetch(`${API}/api/wtx-config`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const d = await res.json();
+    if (!res.ok) return showToast(d.error || '保存失败', 'error');
+    showToast('保存成功', 'success');
+    loadWtxConfig();
+  } catch (e) { showToast('网络错误', 'error'); }
+}
+
+/* ===== 导入借取记录 ===== */
+async function importBorrows() {
+  const jsonStr = document.getElementById('importJson').value.trim();
+  if (!jsonStr) return showToast('请粘贴 JSON 数据', 'error');
+  let records;
+  try {
+    records = JSON.parse(jsonStr);
+  } catch (e) {
+    return showToast('JSON 格式错误，请检查', 'error');
+  }
+  if (!Array.isArray(records) || records.length === 0) {
+    return showToast('请提供非空数组', 'error');
+  }
+  try {
+    const res = await authFetch(`${API}/api/import-borrows`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ records })
+    });
+    const d = await res.json();
+    if (!res.ok) return showToast(d.error || '导入失败', 'error');
+    const resultEl = document.getElementById('importResult');
+    resultEl.style.display = 'block';
+    resultEl.style.background = '#dcfce7';
+    resultEl.style.color = '#166534';
+    resultEl.textContent = `导入完成：共 ${d.total} 条，成功 ${d.added} 条，跳过 ${d.skipped} 条`;
+    showToast('导入成功', 'success');
+    loadDashboard(); loadSamples(); loadBorrows();
+  } catch (e) { showToast('网络错误', 'error'); }
+}
+
+/* ===== 下载 JSON 模板 ===== */
+function downloadTemplate() {
+  const template = [
+    { borrower_name: '张三', department: '研发部', borrow_date: '2026-12-01', model: 'Mate 60 Pro', sn: 'SN20260001' },
+    { borrower_name: '李四', department: '产品部', borrow_date: '2026-12-02', model: 'MateBook X', sn: '' }
+  ];
+  const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'import_template.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}

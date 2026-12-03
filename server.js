@@ -148,6 +148,30 @@ app.get('/api/available-by-model', (req, res) => {
   res.json(db.availableByModel());
 });
 
+/* ============ 问卷星配置 ============ */
+app.get('/api/wtx-config', (req, res) => {
+  res.json(db.getWtxConfig());
+});
+
+app.put('/api/wtx-config', requireAuth, (req, res) => {
+  const { url } = req.body;
+  res.json(db.saveWtxConfig(url));
+});
+
+/* ============ 导入借取记录（问卷星导出） ============ */
+app.post('/api/import-borrows', requireAuth, (req, res) => {
+  const { records } = req.body;
+  if (!Array.isArray(records) || records.length === 0) {
+    return res.status(400).json({ error: '请提供借取记录数组' });
+  }
+  try {
+    const result = db.importBorrows(records);
+    res.json({ ok: true, ...result });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`样机管理系统已启动: http://localhost:${PORT}`);
   console.log(`管理后台: http://localhost:${PORT}/admin.html`);

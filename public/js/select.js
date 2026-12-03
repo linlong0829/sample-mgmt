@@ -7,7 +7,20 @@ let selectedSample = null;
 document.addEventListener('DOMContentLoaded', async () => {
   await loadDepartments();
   await loadModels();
+  await loadWtxConfig();
 });
+
+/* ===== 加载问卷星配置 ===== */
+async function loadWtxConfig() {
+  try {
+    const res = await fetch('/api/wtx-config');
+    const config = await res.json();
+    if (config.url) {
+      document.getElementById('wtxBanner').style.display = 'block';
+      document.getElementById('wtxLink').href = config.url;
+    }
+  } catch (e) { /* 忽略 */ }
+}
 
 /* ===== 加载部门列表 ===== */
 async function loadDepartments() {

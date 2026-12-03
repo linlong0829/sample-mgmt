@@ -192,6 +192,49 @@ const db = {
   listCategories() {
     return CATEGORIES;
   },
+
+  /* ===== 问卷星配置 ===== */
+  getWtxConfig() {
+    return data.wtx || { url: '' };
+  },
+
+  saveWtxConfig(url) {
+    if (!data.wtx) data.wtx = {};
+    data.wtx.url = url || '';
+    save();
+    return data.wtx;
+  },
+
+  /* ===== 导入借取记录（问卷星导出） ===== */
+  importBorrows(records) {
+    let added = 0, skipped = 0;
+    for (const r of records) {
+      const { borrower_name, department, borrow_date, model, sn } = r;
+      if (!borrower_name || !department || !borrow_date) { skipped++; continue; }
+      // 查找对应样机
+      let sample = sn ? data.samples.find(s => s.sn === sn) : null;
+      if (!sample && model) sample = data.samples.find(s => s.model === model && s.status === 'available');
+      if (!sample) {
+        // 样机不存在，自动创建
+        sample = { id: data.nextSampleId++, model: model || '未知', sn: sn || `WTX-${Date.now()}-${added}`, category: guessCategory(model), status: 'borrowed', created_at: now() };
+        data.samples.push(sample);
+      } else if (sample.status === 'borrowed') {
+        skipped++;
+        continue;
+      } else {
+        sample.status = 'borrowed';
+      }
+      const borrow = {
+        id: data.nextBorrowId++, sample_id: sample.id,
+        borrower_name, department, borrow_date,
+        return_date: null, status: 'active', source: 'wtx', created_at: now()
+      };
+      data.borrows.push(borrow);
+      added++;
+    }
+    save();
+    return { added, skipped, total: records.length };
+  },
 };
 
 module.exports = db;

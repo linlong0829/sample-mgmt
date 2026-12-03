@@ -127,6 +127,7 @@
       <div class="tab active" id="tabSamples" onclick="switchTab('samples')">样机管理</div>
       <div class="tab" id="tabBorrows" onclick="switchTab('borrows')">借取记录</div>
       <div class="tab" id="tabDepts" onclick="switchTab('depts')">部门管理</div>
+      <div class="tab" id="tabWtx" onclick="switchTab('wtx')">问卷星配置</div>
     </div>
 
     <!-- 样机管理表 -->
@@ -161,6 +162,36 @@
       <div class="dept-add">
         <input class="input" id="newDept" placeholder="输入新部门名称" style="flex:1;">
         <button class="btn btn-primary" onclick="addDept()">添加</button>
+      </div>
+    </div>
+
+    <!-- 问卷星配置 -->
+    <div class="card" id="panelWtx" style="display:none;">
+      <h4 style="font-size:16px; font-weight:700; margin-bottom:16px;">问卷星配置</h4>
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">填写问卷星链接后，选机页面底部会显示"通过问卷星登记借取"按钮，借取者点击即可跳转填写问卷</p>
+      <div style="display:flex; flex-direction:column; gap:16px; max-width:600px;">
+        <div>
+          <label class="form-label" style="font-size:14px; font-weight:600; display:block; margin-bottom:6px;">问卷星链接</label>
+          <input class="input" id="wtxUrl" placeholder="https://www.wjx.cn/vm/xxxxxxxx.aspx" style="width:100%;">
+        </div>
+        <button class="btn btn-primary" onclick="saveWtxConfig()">保存配置</button>
+        <a id="wtxPreviewLink" href="#" target="_blank" style="display:none; font-size:14px; color:var(--accent); text-decoration:none;">在新窗口预览问卷星链接 →</a>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:28px 0;">
+
+      <h4 style="font-size:16px; font-weight:700; margin-bottom:16px;">导入问卷星借取记录</h4>
+      <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">将问卷星导出的 Excel/CSV 中的借取记录导入系统。支持字段：姓名、部门、借取日期、机型、SN（选填）</p>
+      <div style="display:flex; flex-direction:column; gap:12px; max-width:600px;">
+        <div>
+          <label class="form-label" style="font-size:14px; font-weight:600; display:block; margin-bottom:6px;">粘贴 JSON 数据</label>
+          <textarea class="input" id="importJson" placeholder='[{"borrower_name":"张三","department":"研发部","borrow_date":"2026-12-01","model":"Mate 60 Pro","sn":"SN20260001"}]' style="width:100%; min-height:120px; font-family:monospace; font-size:13px; resize:vertical;"></textarea>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn btn-primary" onclick="importBorrows()">导入</button>
+          <a href="#" onclick="downloadTemplate(); return false;" style="font-size:13px; color:var(--accent); text-decoration:none;">下载 JSON 模板</a>
+        </div>
+        <div id="importResult" style="display:none; padding:12px 16px; border-radius:10px; font-size:14px; font-weight:500;"></div>
       </div>
     </div>
   </div>
